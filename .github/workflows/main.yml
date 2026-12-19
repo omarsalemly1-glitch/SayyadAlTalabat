@@ -44,12 +44,31 @@ jobs:
           PROJECT_DIR=$(dirname "$PROJECT_FILE")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
+      - name: Install test-only reading service
+        shell: bash
+        run: |
+          SOURCE_FILE="$GITHUB_WORKSPACE/OrderAccessibilityService.kt"
+          TARGET_FILE=$(find "$PROJECT_DIR" -type f -name "OrderAccessibilityService.kt" | head -n 1)
+
+          if [ ! -f "$SOURCE_FILE" ]; then
+            echo "Updated Kotlin file not found"
+            exit 1
+          fi
+
+          if [ -z "$TARGET_FILE" ]; then
+            echo "Original service file not found"
+            exit 1
+          fi
+
+          cp "$SOURCE_FILE" "$TARGET_FILE"
+          echo "Updated service installed"
+
       - name: Set Java and Kotlin target
         run: |
           python3 - <<'PY'
           from pathlib import Path
 
-          p = Path("build-src") 
+          p = Path("build-src")
           files = list(p.rglob("app/build.gradle.kts"))
           if not files:
               raise SystemExit("app/build.gradle.kts not found")
